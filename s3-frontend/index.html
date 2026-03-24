@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CloudConnect AI — AWS Serverless + AI Demo</title>
+  <link rel="stylesheet" href="style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Clash+Display:wght@400;500;600;700&family=Cabinet+Grotesk:wght@300;400;500;700&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+  <div class="bg-noise"></div>
+  <div class="bg-orb orb-1"></div>
+  <div class="bg-orb orb-2"></div>
+
+  <!-- HEADER -->
+  <header class="site-header">
+    <div class="logo">
+      <div class="logo-mark">
+        <span class="lm-dot"></span><span class="lm-dot"></span>
+        <span class="lm-dot"></span><span class="lm-dot"></span>
+      </div>
+      CloudConnect <span class="logo-ai">AI</span>
+    </div>
+    <div class="header-badges">
+      <span class="hbadge rekog">Rekognition</span>
+      <span class="hbadge bedrock">Bedrock</span>
+      <span class="hbadge sns">SNS</span>
+    </div>
+  </header>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-inner">
+      <p class="hero-eyebrow">AWS Serverless · AI-Powered</p>
+      <h1>Your message,<br/><em>intelligently</em> handled.</h1>
+      <p class="hero-desc">
+        Upload an image and send a message. <strong>Amazon Rekognition</strong> analyses
+        your photo, <strong>Amazon Bedrock</strong> crafts a personalised AI reply, and
+        <strong>SNS</strong> delivers the full report to inbox — all in seconds.
+      </p>
+
+      <!-- Architecture strip -->
+      <div class="arch-strip">
+        <div class="arch-node s3-node">
+          <div class="an-icon">S3</div>
+          <span>Static Site</span>
+        </div>
+        <div class="arch-arrow">→</div>
+        <div class="arch-node apig-node">
+          <div class="an-icon">API</div>
+          <span>Gateway</span>
+        </div>
+        <div class="arch-arrow">→</div>
+        <div class="arch-node lambda-node">
+          <div class="an-icon">λ</div>
+          <span>Lambda</span>
+        </div>
+        <div class="arch-arrow">→</div>
+        <div class="arch-node rekog-node">
+          <div class="an-icon">👁</div>
+          <span>Rekognition</span>
+        </div>
+        <div class="arch-arrow">→</div>
+        <div class="arch-node bedrock-node">
+          <div class="an-icon">🤖</div>
+          <span>Bedrock</span>
+        </div>
+        <div class="arch-arrow">→</div>
+        <div class="arch-node sns-node">
+          <div class="an-icon">SNS</div>
+          <span>Email</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MAIN FORM SECTION -->
+  <section class="form-section">
+    <div class="form-container">
+
+      <!-- Left: form -->
+      <div class="form-panel">
+        <h2>Send a Message</h2>
+        <p class="form-subtitle">Attach a photo — our AI will describe what it sees.</p>
+
+        <form id="contactForm">
+          <!-- Image Upload -->
+          <div class="upload-zone" id="uploadZone">
+            <input type="file" id="imageInput" accept="image/*" hidden />
+            <div class="upload-placeholder" id="uploadPlaceholder">
+              <div class="upload-icon">📷</div>
+              <p>Drop an image here or <span class="upload-link">browse</span></p>
+              <small>JPG, PNG, WEBP — max 5MB</small>
+            </div>
+            <div class="upload-preview" id="uploadPreview" style="display:none">
+              <img id="previewImg" src="" alt="Preview" />
+              <button type="button" class="remove-img" id="removeImg">✕ Remove</button>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="fg">
+              <label>Full Name</label>
+              <input type="text" id="name" placeholder="Your name" required />
+            </div>
+            <div class="fg">
+              <label>Email</label>
+              <input type="email" id="email" placeholder="you@email.com" required />
+            </div>
+          </div>
+
+          <div class="fg">
+            <label>Subject</label>
+            <input type="text" id="subject" placeholder="What's this about?" required />
+          </div>
+
+          <div class="fg">
+            <label>Message</label>
+            <textarea id="message" rows="4" placeholder="Write your message..." required></textarea>
+          </div>
+
+          <button type="submit" class="submit-btn" id="submitBtn">
+            <span id="btnIdle">Send with AI Analysis ✦</span>
+            <span id="btnLoading" style="display:none">
+              <span class="spinner"></span>
+              <span id="loadingStep">Sending...</span>
+            </span>
+          </button>
+        </form>
+      </div>
+
+      <!-- Right: AI Results Panel -->
+      <div class="results-panel" id="resultsPanel">
+        <!-- Idle state -->
+        <div class="results-idle" id="resultsIdle">
+          <div class="idle-graphic">
+            <div class="idle-ring ring-1"></div>
+            <div class="idle-ring ring-2"></div>
+            <div class="idle-ring ring-3"></div>
+            <span class="idle-icon">✦</span>
+          </div>
+          <p>AI results will appear here<br/>after you submit the form</p>
+          <div class="idle-features">
+            <div class="idle-feat">
+              <span class="feat-icon rekog-col">👁</span>
+              <span>Rekognition will detect objects in your image</span>
+            </div>
+            <div class="idle-feat">
+              <span class="feat-icon bedrock-col">🤖</span>
+              <span>Bedrock will write a personalised reply</span>
+            </div>
+            <div class="idle-feat">
+              <span class="feat-icon sns-col">📧</span>
+              <span>SNS delivers the full report to inbox</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Loading state -->
+        <div class="results-loading" id="resultsLoading" style="display:none">
+          <div class="loading-steps">
+            <div class="lstep" id="step1">
+              <div class="lstep-dot"></div>
+              <span>Sending to API Gateway</span>
+            </div>
+            <div class="lstep" id="step2">
+              <div class="lstep-dot"></div>
+              <span>Lambda processing request</span>
+            </div>
+            <div class="lstep" id="step3">
+              <div class="lstep-dot"></div>
+              <span>Rekognition analysing image</span>
+            </div>
+            <div class="lstep" id="step4">
+              <div class="lstep-dot"></div>
+              <span>Bedrock generating reply</span>
+            </div>
+            <div class="lstep" id="step5">
+              <div class="lstep-dot"></div>
+              <span>SNS sending notification</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Success state -->
+        <div class="results-success" id="resultsSuccess" style="display:none">
+          <div class="success-badge">✓ All systems fired</div>
+
+          <!-- Rekognition Labels -->
+          <div class="result-card" id="rekogCard">
+            <div class="rc-header">
+              <span class="rc-icon rekog-col">👁</span>
+              <div>
+                <h3>Rekognition</h3>
+                <small>Objects detected in your image</small>
+              </div>
+            </div>
+            <div class="label-chips" id="labelChips">
+              <!-- filled by JS -->
+            </div>
+            <div class="no-image-note" id="noImageNote" style="display:none">
+              No image was attached — Rekognition was skipped.
+            </div>
+          </div>
+
+          <!-- Bedrock Reply -->
+          <div class="result-card">
+            <div class="rc-header">
+              <span class="rc-icon bedrock-col">🤖</span>
+              <div>
+                <h3>Bedrock AI Reply</h3>
+                <small>Claude-generated response sent to you</small>
+              </div>
+            </div>
+            <blockquote class="ai-reply" id="aiReply">
+              <!-- filled by JS -->
+            </blockquote>
+          </div>
+
+          <!-- SNS confirm -->
+          <div class="result-card sns-card">
+            <div class="rc-header">
+              <span class="rc-icon sns-col">📧</span>
+              <div>
+                <h3>SNS Notification</h3>
+                <small>Full report delivered to inbox</small>
+              </div>
+            </div>
+            <p class="sns-confirm">Check your email — the complete AI analysis including Rekognition labels and Bedrock reply has been sent via SNS.</p>
+          </div>
+        </div>
+
+        <!-- Error state -->
+        <div class="results-error" id="resultsError" style="display:none">
+          <div class="err-icon">⚠</div>
+          <h3>Something went wrong</h3>
+          <p id="errMsg">Check your API Gateway URL in the script and try again.</p>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    <p>CloudConnect AI · AWS Portfolio Project</p>
+    <p class="footer-stack">S3 · API Gateway · Lambda · Rekognition · Bedrock · SNS</p>
+  </footer>
+
+<script>
+
+const API_URL = "your_cloud_front_url";
+
+
+// ---- Image Upload ----
+const uploadZone   = document.getElementById("uploadZone");
+const imageInput   = document.getElementById("imageInput");
+const placeholder  = document.getElementById("uploadPlaceholder");
+const previewWrap  = document.getElementById("uploadPreview");
+const previewImg   = document.getElementById("previewImg");
+const removeBtn    = document.getElementById("removeImg");
+let   imageBase64  = null;
+
+uploadZone.addEventListener("click", (e) => {
+  if (!e.target.closest(".remove-img")) imageInput.click();
+});
+
+uploadZone.addEventListener("dragover", (e) => {
+  e.preventDefault(); uploadZone.classList.add("drag-over");
+});
+uploadZone.addEventListener("dragleave", () => uploadZone.classList.remove("drag-over"));
+uploadZone.addEventListener("drop", (e) => {
+  e.preventDefault(); uploadZone.classList.remove("drag-over");
+  const file = e.dataTransfer.files[0];
+  if (file) handleFile(file);
+});
+
+imageInput.addEventListener("change", () => {
+  if (imageInput.files[0]) handleFile(imageInput.files[0]);
+});
+
+removeBtn.addEventListener("click", () => {
+  imageBase64 = null;
+  previewWrap.style.display  = "none";
+  placeholder.style.display  = "flex";
+  imageInput.value = "";
+});
+
+function handleFile(file) {
+  if (file.size > 5 * 1024 * 1024) { alert("Image must be under 5MB"); return; }
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    imageBase64 = e.target.result.split(",")[1]; // base64 only
+    previewImg.src = e.target.result;
+    placeholder.style.display  = "none";
+    previewWrap.style.display  = "flex";
+  };
+  reader.readAsDataURL(file);
+}
+
+// ---- Loading Steps Animation ----
+const steps = ["step1","step2","step3","step4","step5"];
+let stepInterval = null;
+
+function startStepAnimation() {
+  let i = 0;
+  steps.forEach(s => {
+    const el = document.getElementById(s);
+    el.classList.remove("active","done");
+  });
+  stepInterval = setInterval(() => {
+    if (i > 0) document.getElementById(steps[i-1]).classList.replace("active","done");
+    if (i < steps.length) {
+      document.getElementById(steps[i]).classList.add("active");
+      i++;
+    } else {
+      clearInterval(stepInterval);
+    }
+  }, 600);
+}
+
+function stopStepAnimation() {
+  clearInterval(stepInterval);
+  steps.forEach(s => document.getElementById(s).classList.remove("active"));
+}
+
+// ---- Panel State Helpers ----
+function showPanel(id) {
+  ["resultsIdle","resultsLoading","resultsSuccess","resultsError"].forEach(p => {
+    document.getElementById(p).style.display = "none";
+  });
+  document.getElementById(id).style.display = "block";
+}
+
+// ---- Form Submit ----
+const form      = document.getElementById("contactForm");
+const submitBtn = document.getElementById("submitBtn");
+const btnIdle    = document.getElementById("btnIdle");
+const btnLoading = document.getElementById("btnLoading");
+
+form.addEventListener("submit", async (e) => {
+  e.preventDefault();
+
+  // Button loading state
+  btnIdle.style.display    = "none";
+  btnLoading.style.display = "flex";
+  submitBtn.disabled = true;
+
+  showPanel("resultsLoading");
+  startStepAnimation();
+
+  const payload = {
+    name:    document.getElementById("name").value.trim(),
+    email:   document.getElementById("email").value.trim(),
+    subject: document.getElementById("subject").value.trim(),
+    message: document.getElementById("message").value.trim(),
+    image:   imageBase64 || null,
+  };
+
+  try {
+    const res  = await fetch(API_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify(payload),
+    });
+
+    const data = await res.json();
+    stopStepAnimation();
+
+    if (res.ok && data.success) {
+      // --- Populate results ---
+
+      // Rekognition labels
+      const labels   = data.rekognitionLabels || [];
+      const chips    = document.getElementById("labelChips");
+      const noImg    = document.getElementById("noImageNote");
+      chips.innerHTML = "";
+      if (labels.length > 0) {
+        noImg.style.display = "none";
+        chips.style.display = "flex";
+        labels.forEach(l => {
+          const chip = document.createElement("span");
+          chip.className = "chip";
+          chip.textContent = `${l.name} ${Math.round(l.confidence)}%`;
+          chips.appendChild(chip);
+        });
+      } else {
+        chips.style.display = "none";
+        noImg.style.display  = "block";
+      }
+
+      // Bedrock reply
+      document.getElementById("aiReply").textContent = data.aiReply || "No reply generated.";
+
+      showPanel("resultsSuccess");
+      form.reset();
+      imageBase64 = null;
+      previewWrap.style.display = "none";
+      placeholder.style.display = "flex";
+      imageInput.value = "";
+
+    } else {
+      document.getElementById("errMsg").textContent = data.error || "Unknown error occurred.";
+      showPanel("resultsError");
+    }
+
+  } catch (err) {
+    stopStepAnimation();
+    document.getElementById("errMsg").textContent = "Network error — check your API Gateway URL in the script.";
+    showPanel("resultsError");
+  } finally {
+    btnIdle.style.display    = "inline";
+    btnLoading.style.display = "none";
+    submitBtn.disabled = false;
+  }
+});
+</script>
+</body>
+</html>
