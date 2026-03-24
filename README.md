@@ -334,9 +334,6 @@ To avoid AWS charges, delete in this order:
 
 **Sumit Kalamkar**
 
-[![LinkedIn](https://img.shields.io/badge/LinkedIn-Connect-0077B5?style=for-the-badge&logo=linkedin)](https://linkedin.com/in/your-profile)
-[![GitHub](https://img.shields.io/badge/GitHub-Follow-181717?style=for-the-badge&logo=github)](https://github.com/your-username)
-
 ---
 
 ## License
