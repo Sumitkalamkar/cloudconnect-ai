@@ -17,11 +17,9 @@
 
 ---
 
-## Screenshots
-
 | Contact Form | AI Results |
-|---|---|
-| Upload image + fill form | Rekognition labels + Bedrock reply |
+|-------------|-----------|
+| <img src="image/form.png" width="300"> | <img src="image/AI.png" width="300"> |
 
 ---
 
